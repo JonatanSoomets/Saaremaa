@@ -1,0 +1,140 @@
+You are an expert systems programmer specializing in Wayland compositors and Linux desktop environments.
+
+Create a complete, working Wayland compositor called **Saaremaa** — named after the Estonian island.
+
+## Core Philosophy
+- **Simple**: Minimal codebase, easy to understand
+- **Lightweight**: Low memory footprint, fast startup, no unnecessary dependencies
+- **Easy to configure**: Single TOML config file, hot-reload support, sensible defaults
+
+---
+
+## Tech Stack
+- Language: **C** (or Zig if preferred)
+- Wayland library: **wlroots** (latest stable)
+- Build system: **Meson**
+- Config format: **TOML** (use `tomlc99` or similar minimal parser)
+
+---
+
+## Architecture
+
+### Window Management
+- Tiling layout (columns/rows) as default
+- Floating mode per-window toggle
+- Workspaces (numbered 1–9)
+- No window decorations by default (CSD only)
+- Optional gaps between windows (configurable in px)
+
+### Input Handling
+- Keyboard shortcuts via config
+- Mouse focus: click-to-focus and sloppy focus modes
+- Pointer gestures: none (keep it simple)
+
+### Output/Display
+- Multi-monitor support via wlroots output management
+- Per-output scale and refresh rate config
+- VRR/adaptive sync support (optional toggle)
+
+---
+
+## Config File: ~/.config/saaremaa/config.toml
+
+Design the config schema like this:
+
+[general]
+gaps = 6               # px between windows
+border_width = 2
+border_color = "#8ecae6"
+focus_color = "#219ebc"
+font = "monospace 10"
+
+[behavior]
+focus_follows_mouse = true
+wrap_workspaces = false
+
+[output.eDP-1]
+scale = 1.5
+refresh = 144
+vrr = true
+
+[keybinds]
+mod = "super"
+"mod+Return" = "exec alacritty"
+"mod+q" = "close"
+"mod+h" = "focus left"
+"mod+l" = "focus right"
+"mod+shift+h" = "move left"
+"mod+shift+l" = "move right"
+"mod+1" = "workspace 1"
+"mod+shift+1" = "move-to-workspace 1"
+"mod+f" = "toggle-float"
+"mod+space" = "toggle-layout"
+
+[autostart]
+programs = [
+  "waybar",
+  "dunst",
+  "swaybg -i ~/wallpaper.jpg"
+]
+
+---
+
+## IPC
+- Unix socket at /tmp/saaremaa.sock
+- Simple line-based protocol (send command, get JSON response)
+- CLI tool `saaremaactl` for scripting:
+  - `saaremaactl list-windows`
+  - `saaremaactl focus <id>`
+  - `saaremaactl workspace <n>`
+
+---
+
+## Project Structure
+
+saaremaa/
+├── meson.build
+├── src/
+│   ├── main.c          # Entry point, event loop
+│   ├── server.c/.h     # wlroots server init
+│   ├── output.c/.h     # Monitor/output management
+│   ├── input.c/.h      # Keyboard/mouse handling
+│   ├── workspace.c/.h  # Workspace logic
+│   ├── layout.c/.h     # Tiling algorithm
+│   ├── window.c/.h     # xdg-shell surface management
+│   ├── config.c/.h     # TOML config parsing
+│   └── ipc.c/.h        # Unix socket IPC
+├── saaremaactl/
+│   └── main.c
+└── README.md
+
+---
+
+## Deliverables
+
+1. **Full source code** for all files listed above
+2. **`meson.build`** with correct wlroots/wayland-server/libinput deps
+3. **`README.md`** covering:
+   - Build & install instructions (Arch, Debian/Ubuntu, NixOS)
+   - How to launch (add to .xinitrc / display manager)
+   - Full config reference
+4. **Man page** `saaremaa(1)` in troff format
+
+---
+
+## Constraints
+- No Electron, GTK, Qt, or any GUI toolkit
+- No systemd dependency
+- Must compile cleanly with -Wall -Wextra
+- Target: wlroots 0.17+
+- Xwayland support is optional but include a toggle in config
+
+Write all code fully — no placeholders, no // TODO, no stub functions. Every file must be complete and compilable.
+
+---
+
+TIPS FOR BEST RESULTS:
+- If output gets cut off, follow up with: "continue from where you left off, starting with [filename]"
+- Ask for one file at a time if the output is too large
+- After getting the code, test build with: meson setup build && ninja -C build
+- Paste any compiler errors back to Kimi for fixes

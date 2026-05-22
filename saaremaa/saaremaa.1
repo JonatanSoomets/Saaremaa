@@ -1,0 +1,64 @@
+.TH SAAREMAA 1 "2025-01-01" "saaremaa 0.1.0" "User Commands"
+.SH NAME
+saaremaa \- a simple Wayland compositor
+.SH SYNOPSIS
+.B saaremaa
+.RI [ options ]
+.SH DESCRIPTION
+.B Saaremaa
+is a lightweight tiling Wayland compositor built on wlroots.
+It features a minimal configuration file, multi-monitor support,
+9 workspaces, and floating window support.
+.SH OPTIONS
+.TP
+.BR \-h , " \-\-help"
+Display help and exit.
+.TP
+.BR \-v , " \-\-version"
+Display version and exit.
+.SH CONFIGURATION
+Saaremaa reads its configuration from
+.IR ~/.config/saaremaa/config.toml .
+The file is structured into sections:
+.TP
+.B [general]
+General settings such as gaps, border width, colors, and font.
+.TP
+.B [behavior]
+Behavior settings including focus_follows_mouse and wrap_workspaces.
+.TP
+.B [output.\fINAME\fP]
+Per-output settings for scale, refresh rate, and VRR.
+.TP
+.B [keybinds]
+Key bindings. Use "mod" as a placeholder for the configured modifier key.
+.TP
+.B [autostart]
+Programs to launch on startup.
+.SH IPC
+Saaremaa exposes a Unix socket at
+.IR /tmp/saaremaa.sock .
+Use
+.B saaremaactl
+to interact with the compositor at runtime.
+.TP
+.B saaremaactl list-windows
+List all windows as JSON.
+.TP
+.B saaremaactl focus \fIid\fP
+Focus a window by its id.
+.TP
+.B saaremaactl workspace \fIn\fP
+Switch to workspace
+.IR n .
+.SH FILES
+.TP
+.I ~/.config/saaremaa/config.toml
+Default configuration file.
+.TP
+.I /tmp/saaremaa.sock
+IPC socket.
+.SH SEE ALSO
+.BR saaremaactl (1)
+.SH AUTHORS
+Saaremaa was written as a minimal Wayland compositor example.
